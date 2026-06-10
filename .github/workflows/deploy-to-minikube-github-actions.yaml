@@ -21,12 +21,16 @@ jobs:
         export SHELL=/bin/bash
         eval $(minikube -p minikube docker-env)
         docker build -f ./Dockerfile -t devopshint/node-app:latest .
-        echo -n "verifying images:"
+        echo "verifying images:"
         docker images
 
     - name: Deploy to minikube
       run: |
         kubectl apply -f k8s-node-app.yaml
+
+    - name: Wait for deployment
+      run: |
+        kubectl rollout status deployment/nodejs-app --timeout=180s
 
     - name: Test service URLs
       run: |
